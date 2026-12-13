@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": ["README.md", "README_JA.md", "dist", "test-dist"],
+  "rules": {
+    "eslint/no-unused-vars": "error"
+  },
+  "env": {
+    "builtin": true
+  }
+}

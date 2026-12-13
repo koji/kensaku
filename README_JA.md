@@ -28,6 +28,7 @@ kensaku fix --path ".github/workflows/*.yml"
 ```
 
 ### help コマンド
+
 ```shell
 kensaku -h
 Usage: node --experimental-strip-types ./src/cli.ts <check|fix> [options]
@@ -55,6 +56,7 @@ node ./dist/cli.js check
 - `--major-only` が既定で有効。`v4` のようなメジャータグのみ自動更新対象
 
 ### check コマンド
+
 ```shell
 kensaku check
 
@@ -76,7 +78,9 @@ kensaku check
 ```
 
 ### fix コマンド
+
 `実行前`
+
 ```yaml
 steps:
   - name: Checkout code
@@ -95,17 +99,18 @@ kensaku fix
 ```
 
 `実行後`
+
 ```yaml
 steps:
-      - name: Checkout code
-        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
-        with:
-          fetch-depth: 0
+  - name: Checkout code
+    uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+    with:
+      fetch-depth: 0
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: latest
+  - name: Setup Bun
+    uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+    with:
+      bun-version: latest
 ```
 
 ## 認証

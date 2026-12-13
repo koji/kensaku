@@ -1,11 +1,11 @@
-import { glob, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-const WORKFLOW_GLOB = '.github/workflows/**/*.{yml,yaml}';
+import { glob, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+const WORKFLOW_GLOB = ".github/workflows/**/*.{yml,yaml}";
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 const MAJOR_TAG_PATTERN = /^v\d+$/;
 export function parseArgs(argv) {
     const args = {
-        command: 'check',
+        command: "check",
         path: WORKFLOW_GLOB,
         majorOnly: true,
         rootDir: process.cwd(),
@@ -14,49 +14,49 @@ export function parseArgs(argv) {
     const positionals = [];
     for (let i = 0; i < argv.length; i += 1) {
         const value = argv[i];
-        if (value === '--path') {
+        if (value === "--path") {
             const next = argv[i + 1];
             if (!next) {
-                throw new Error('--path requires a value');
+                throw new Error("--path requires a value");
             }
             args.path = next;
             i += 1;
             continue;
         }
-        if (value === '--repo') {
+        if (value === "--repo") {
             const next = argv[i + 1];
             if (!next) {
-                throw new Error('--repo requires a value');
+                throw new Error("--repo requires a value");
             }
             args.repo = next;
             i += 1;
             continue;
         }
-        if (value === '--root') {
+        if (value === "--root") {
             const next = argv[i + 1];
             if (!next) {
-                throw new Error('--root requires a value');
+                throw new Error("--root requires a value");
             }
             args.rootDir = path.resolve(next);
             i += 1;
             continue;
         }
-        if (value === '--major-only') {
+        if (value === "--major-only") {
             args.majorOnly = true;
             continue;
         }
-        if (value === '--no-major-only') {
+        if (value === "--no-major-only") {
             args.majorOnly = false;
             continue;
         }
-        if (value.startsWith('-')) {
+        if (value.startsWith("-")) {
             throw new Error(`Unknown option: ${value}`);
         }
         positionals.push(value);
     }
     if (positionals.length > 0) {
         const command = positionals[0];
-        if (command !== 'check' && command !== 'fix') {
+        if (command !== "check" && command !== "fix") {
             throw new Error(`Unknown command: ${command}`);
         }
         args.command = command;
@@ -75,7 +75,7 @@ export function parseUsesLine(line) {
     if (!match) {
         return null;
     }
-    const prefix = match[1] ?? '';
+    const prefix = match[1] ?? "";
     const rest = match[2];
     if (!rest) {
         return null;
@@ -85,7 +85,7 @@ export function parseUsesLine(line) {
         return null;
     }
     const { value, comment } = parsedValue;
-    if (value.startsWith('docker://') || value.startsWith('./')) {
+    if (value.startsWith("docker://") || value.startsWith("./")) {
         return null;
     }
     const usesMatch = value.match(/^([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)@(.+)$/);
@@ -115,12 +115,12 @@ function parseValueAndComment(raw) {
         }
         const value = trimmed.slice(1, end);
         const tail = trimmed.slice(end + 1).trimStart();
-        const comment = tail.startsWith('#') ? tail : '';
+        const comment = tail.startsWith("#") ? tail : "";
         return { value, comment };
     }
-    const hashIndex = trimmed.indexOf('#');
+    const hashIndex = trimmed.indexOf("#");
     if (hashIndex === -1) {
-        return { value: trimmed, comment: '' };
+        return { value: trimmed, comment: "" };
     }
     return {
         value: trimmed.slice(0, hashIndex).trimEnd(),
@@ -129,9 +129,9 @@ function parseValueAndComment(raw) {
 }
 function normalizeComment(comment) {
     if (!comment) {
-        return '';
+        return "";
     }
-    return comment.replace(/^#\s*/, '').trim();
+    return comment.replace(/^#\s*/, "").trim();
 }
 export function getTargetRef(parsedLine) {
     if (!parsedLine) {
@@ -146,11 +146,11 @@ export function buildPinnedLine(parsedLine, sha, targetRef) {
     return `${parsedLine.prefix}uses: ${parsedLine.action}@${sha} # ${targetRef}`;
 }
 export async function inspectFile(filePath, options) {
-    const raw = await readFile(filePath, 'utf8');
+    const raw = await readFile(filePath, "utf8");
     const lines = raw.split(/\r?\n/);
     const changes = [];
     for (let index = 0; index < lines.length; index += 1) {
-        const line = lines[index] ?? '';
+        const line = lines[index] ?? "";
         const parsed = parseUsesLine(line);
         if (!parsed) {
             continue;
@@ -203,16 +203,16 @@ export async function applyChanges(results) {
         for (const change of result.changes) {
             nextLines[change.lineNumber - 1] = change.nextLine;
         }
-        await writeFile(result.filePath, nextLines.join('\n'), 'utf8');
+        await writeFile(result.filePath, nextLines.join("\n"), "utf8");
     }
 }
 export function formatReport(results, rootDir = process.cwd()) {
     if (results.length === 0) {
-        return 'No workflow files found.';
+        return "No workflow files found.";
     }
     const changes = results.flatMap((result) => result.changes);
     if (changes.length === 0) {
-        return 'No updates needed.';
+        return "No updates needed.";
     }
     return changes
         .map((change) => {
@@ -225,13 +225,13 @@ export function formatReport(results, rootDir = process.cwd()) {
             `  latest: ${change.nextSha}`,
             `  replace: ${change.currentLine.trim()}`,
             `  with:    ${change.nextLine.trim()}`,
-        ].join('\n');
+        ].join("\n");
     })
-        .join('\n\n');
+        .join("\n\n");
 }
 export function createGitHubResolver({ fetchImpl = globalThis.fetch, token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN, } = {}) {
-    if (typeof fetchImpl !== 'function') {
-        throw new Error('fetch is not available in this Node runtime');
+    if (typeof fetchImpl !== "function") {
+        throw new Error("fetch is not available in this Node runtime");
     }
     const cache = new Map();
     return async function resolveRef(action, ref) {
@@ -240,14 +240,14 @@ export function createGitHubResolver({ fetchImpl = globalThis.fetch, token = pro
         if (cached) {
             return cached;
         }
-        const [owner, repo] = action.split('/');
+        const [owner, repo] = action.split("/");
         if (!owner || !repo) {
             throw new Error(`Invalid action reference: ${action}`);
         }
         const endpoint = `https://api.github.com/repos/${owner}/${repo}/commits/${encodeURIComponent(ref)}`;
         const headers = {
-            Accept: 'application/vnd.github+json',
-            'User-Agent': 'kensaku',
+            Accept: "application/vnd.github+json",
+            "User-Agent": "kensaku",
         };
         if (token) {
             headers.Authorization = `Bearer ${token}`;
@@ -259,7 +259,7 @@ export function createGitHubResolver({ fetchImpl = globalThis.fetch, token = pro
             throw new Error(`Failed to resolve ${action}@${ref}: ${response.status} ${message}`);
         }
         const payload = (await response.json());
-        const sha = typeof payload.sha === 'string' ? payload.sha : null;
+        const sha = typeof payload.sha === "string" ? payload.sha : null;
         if (!sha || !SHA_PATTERN.test(sha)) {
             throw new Error(`GitHub API returned an invalid sha for ${action}@${ref}`);
         }
