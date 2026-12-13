@@ -1,25 +1,25 @@
 {
   "name": "kensaku",
-  "version": "0.3.1",
-  "description": "CLI to pin GitHub Actions uses references to commit SHAs.",
+  "version": "0.4.0",
   "private": false,
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/koji/kensaku"
-  },
+  "description": "CLI to pin GitHub Actions uses references to commit SHAs.",
+  "keywords": [
+    "cli",
+    "github",
+    "github-actions",
+    "kensaku",
+    "search",
+    "sha"
+  ],
   "homepage": "https://github.com/koji/kensaku",
   "bugs": {
     "url": "https://github.com/koji/kensaku/issues"
   },
   "license": "MIT",
-  "type": "module",
-  "keywords": [
-    "kensaku",
-    "search",
-    "sha",
-    "github",
-    "github-actions"
-  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/koji/kensaku"
+  },
   "bin": {
     "kensaku": "./dist/cli.js"
   },
@@ -28,22 +28,32 @@
     "README.md",
     "README_JA.md"
   ],
+  "type": "module",
   "exports": {
     ".": "./dist/lib.js"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "check": "node ./dist/cli.js check",
-    "fix": "node ./dist/cli.js fix",
-    "prepack": "npm run build && npm test",
-    "test": "node --experimental-strip-types --test test/**/*.test.ts",
-    "test:dist": "node --test test-dist/**/*.test.js"
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "check": "node --experimental-strip-types ./src/cli.ts check",
+    "fix": "node --experimental-strip-types ./src/cli.ts fix",
+    "test": "node --experimental-strip-types --test \"test/**/*.test.ts\"",
+    "test:dist": "npm run build && node --test \"test-dist/**/*.test.js\"",
+    "verify": "npm run typecheck && npm run test && npm run test:dist",
+    "prepack": "npm run verify",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "devDependencies": {
-    "@types/node": "^22.15.21",
-    "typescript": "6.0.3"
+    "@types/node": "^22.20.8",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "typescript": "7.0.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

@@ -1,11 +1,11 @@
-import { glob, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { glob, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 
-const WORKFLOW_GLOB = '.github/workflows/**/*.{yml,yaml}';
+const WORKFLOW_GLOB = ".github/workflows/**/*.{yml,yaml}";
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 const MAJOR_TAG_PATTERN = /^v\d+$/;
 
-export type Command = 'check' | 'fix';
+export type Command = "check" | "fix";
 
 export type CliArgs = {
   command: Command;
@@ -42,7 +42,11 @@ export type InspectionResult = {
   changes: FileChange[];
 };
 
-export type ResolveRef = (action: string, ref: string, repo?: string | null) => Promise<string>;
+export type ResolveRef = (
+  action: string,
+  ref: string,
+  repo?: string | null,
+) => Promise<string>;
 
 export type InspectOptions = {
   rootDir: string;
@@ -64,7 +68,7 @@ type GitHubCommitResponse = {
 
 export function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = {
-    command: 'check',
+    command: "check",
     path: WORKFLOW_GLOB,
     majorOnly: true,
     rootDir: process.cwd(),
@@ -76,10 +80,10 @@ export function parseArgs(argv: string[]): CliArgs {
   for (let i = 0; i < argv.length; i += 1) {
     const value = argv[i];
 
-    if (value === '--path') {
+    if (value === "--path") {
       const next = argv[i + 1];
       if (!next) {
-        throw new Error('--path requires a value');
+        throw new Error("--path requires a value");
       }
 
       args.path = next;
@@ -87,10 +91,10 @@ export function parseArgs(argv: string[]): CliArgs {
       continue;
     }
 
-    if (value === '--repo') {
+    if (value === "--repo") {
       const next = argv[i + 1];
       if (!next) {
-        throw new Error('--repo requires a value');
+        throw new Error("--repo requires a value");
       }
 
       args.repo = next;
@@ -98,10 +102,10 @@ export function parseArgs(argv: string[]): CliArgs {
       continue;
     }
 
-    if (value === '--root') {
+    if (value === "--root") {
       const next = argv[i + 1];
       if (!next) {
-        throw new Error('--root requires a value');
+        throw new Error("--root requires a value");
       }
 
       args.rootDir = path.resolve(next);
@@ -109,17 +113,17 @@ export function parseArgs(argv: string[]): CliArgs {
       continue;
     }
 
-    if (value === '--major-only') {
+    if (value === "--major-only") {
       args.majorOnly = true;
       continue;
     }
 
-    if (value === '--no-major-only') {
+    if (value === "--no-major-only") {
       args.majorOnly = false;
       continue;
     }
 
-    if (value.startsWith('-')) {
+    if (value.startsWith("-")) {
       throw new Error(`Unknown option: ${value}`);
     }
 
@@ -128,7 +132,7 @@ export function parseArgs(argv: string[]): CliArgs {
 
   if (positionals.length > 0) {
     const command = positionals[0];
-    if (command !== 'check' && command !== 'fix') {
+    if (command !== "check" && command !== "fix") {
       throw new Error(`Unknown command: ${command}`);
     }
 
@@ -138,7 +142,10 @@ export function parseArgs(argv: string[]): CliArgs {
   return args;
 }
 
-export async function findWorkflowFiles(rootDir: string, pattern = WORKFLOW_GLOB): Promise<string[]> {
+export async function findWorkflowFiles(
+  rootDir: string,
+  pattern = WORKFLOW_GLOB,
+): Promise<string[]> {
   const results: string[] = [];
 
   for await (const match of glob(pattern, { cwd: rootDir })) {
@@ -154,7 +161,7 @@ export function parseUsesLine(line: string): ParsedUsesLine | null {
     return null;
   }
 
-  const prefix = match[1] ?? '';
+  const prefix = match[1] ?? "";
   const rest = match[2];
   if (!rest) {
     return null;
@@ -166,7 +173,7 @@ export function parseUsesLine(line: string): ParsedUsesLine | null {
   }
 
   const { value, comment } = parsedValue;
-  if (value.startsWith('docker://') || value.startsWith('./')) {
+  if (value.startsWith("docker://") || value.startsWith("./")) {
     return null;
   }
 
@@ -202,13 +209,13 @@ function parseValueAndComment(raw: string): ParsedValue | null {
 
     const value = trimmed.slice(1, end);
     const tail = trimmed.slice(end + 1).trimStart();
-    const comment = tail.startsWith('#') ? tail : '';
+    const comment = tail.startsWith("#") ? tail : "";
     return { value, comment };
   }
 
-  const hashIndex = trimmed.indexOf('#');
+  const hashIndex = trimmed.indexOf("#");
   if (hashIndex === -1) {
-    return { value: trimmed, comment: '' };
+    return { value: trimmed, comment: "" };
   }
 
   return {
@@ -219,10 +226,10 @@ function parseValueAndComment(raw: string): ParsedValue | null {
 
 function normalizeComment(comment: string): string {
   if (!comment) {
-    return '';
+    return "";
   }
 
-  return comment.replace(/^#\s*/, '').trim();
+  return comment.replace(/^#\s*/, "").trim();
 }
 
 export function getTargetRef(parsedLine: ParsedUsesLine | null): string | null {
@@ -237,17 +244,24 @@ export function getTargetRef(parsedLine: ParsedUsesLine | null): string | null {
   return parsedLine.ref;
 }
 
-export function buildPinnedLine(parsedLine: Pick<ParsedUsesLine, 'prefix' | 'action'>, sha: string, targetRef: string): string {
+export function buildPinnedLine(
+  parsedLine: Pick<ParsedUsesLine, "prefix" | "action">,
+  sha: string,
+  targetRef: string,
+): string {
   return `${parsedLine.prefix}uses: ${parsedLine.action}@${sha} # ${targetRef}`;
 }
 
-export async function inspectFile(filePath: string, options: InspectOptions): Promise<InspectionResult> {
-  const raw = await readFile(filePath, 'utf8');
+export async function inspectFile(
+  filePath: string,
+  options: InspectOptions,
+): Promise<InspectionResult> {
+  const raw = await readFile(filePath, "utf8");
   const lines = raw.split(/\r?\n/);
   const changes: FileChange[] = [];
 
   for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index] ?? '';
+    const line = lines[index] ?? "";
     const parsed = parseUsesLine(line);
     if (!parsed) {
       continue;
@@ -262,7 +276,11 @@ export async function inspectFile(filePath: string, options: InspectOptions): Pr
       continue;
     }
 
-    const latestSha = await options.resolveRef(parsed.action, targetRef, options.repo);
+    const latestSha = await options.resolveRef(
+      parsed.action,
+      targetRef,
+      options.repo,
+    );
     const nextLine = buildPinnedLine(parsed, latestSha, targetRef);
     if (nextLine === line) {
       continue;
@@ -289,7 +307,9 @@ export async function inspectFile(filePath: string, options: InspectOptions): Pr
   };
 }
 
-export async function inspectWorkflows(options: InspectOptions): Promise<InspectionResult[]> {
+export async function inspectWorkflows(
+  options: InspectOptions,
+): Promise<InspectionResult[]> {
   const files = await findWorkflowFiles(options.rootDir, options.path);
   const results: InspectionResult[] = [];
 
@@ -311,23 +331,27 @@ export async function applyChanges(results: InspectionResult[]): Promise<void> {
       nextLines[change.lineNumber - 1] = change.nextLine;
     }
 
-    await writeFile(result.filePath, nextLines.join('\n'), 'utf8');
+    await writeFile(result.filePath, nextLines.join("\n"), "utf8");
   }
 }
 
-export function formatReport(results: InspectionResult[], rootDir = process.cwd()): string {
+export function formatReport(
+  results: InspectionResult[],
+  rootDir = process.cwd(),
+): string {
   if (results.length === 0) {
-    return 'No workflow files found.';
+    return "No workflow files found.";
   }
 
   const changes = results.flatMap((result) => result.changes);
   if (changes.length === 0) {
-    return 'No updates needed.';
+    return "No updates needed.";
   }
 
   return changes
     .map((change) => {
-      const relativePath = path.relative(rootDir, change.filePath) || change.filePath;
+      const relativePath =
+        path.relative(rootDir, change.filePath) || change.filePath;
       return [
         `${relativePath}:${change.lineNumber}`,
         `  action: ${change.action}`,
@@ -336,9 +360,9 @@ export function formatReport(results: InspectionResult[], rootDir = process.cwd(
         `  latest: ${change.nextSha}`,
         `  replace: ${change.currentLine.trim()}`,
         `  with:    ${change.nextLine.trim()}`,
-      ].join('\n');
+      ].join("\n");
     })
-    .join('\n\n');
+    .join("\n\n");
 }
 
 export function createGitHubResolver({
@@ -348,28 +372,31 @@ export function createGitHubResolver({
   fetchImpl?: typeof fetch;
   token?: string | undefined;
 } = {}): ResolveRef {
-  if (typeof fetchImpl !== 'function') {
-    throw new Error('fetch is not available in this Node runtime');
+  if (typeof fetchImpl !== "function") {
+    throw new Error("fetch is not available in this Node runtime");
   }
 
   const cache = new Map<string, string>();
 
-  return async function resolveRef(action: string, ref: string): Promise<string> {
+  return async function resolveRef(
+    action: string,
+    ref: string,
+  ): Promise<string> {
     const cacheKey = `${action}@${ref}`;
     const cached = cache.get(cacheKey);
     if (cached) {
       return cached;
     }
 
-    const [owner, repo] = action.split('/');
+    const [owner, repo] = action.split("/");
     if (!owner || !repo) {
       throw new Error(`Invalid action reference: ${action}`);
     }
 
     const endpoint = `https://api.github.com/repos/${owner}/${repo}/commits/${encodeURIComponent(ref)}`;
     const headers: Record<string, string> = {
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'kensaku',
+      Accept: "application/vnd.github+json",
+      "User-Agent": "kensaku",
     };
 
     if (token) {
@@ -380,13 +407,17 @@ export function createGitHubResolver({
     if (!response.ok) {
       const payload = await safeJson(response);
       const message = payload?.message ?? response.statusText;
-      throw new Error(`Failed to resolve ${action}@${ref}: ${response.status} ${message}`);
+      throw new Error(
+        `Failed to resolve ${action}@${ref}: ${response.status} ${message}`,
+      );
     }
 
     const payload = (await response.json()) as GitHubCommitResponse;
-    const sha = typeof payload.sha === 'string' ? payload.sha : null;
+    const sha = typeof payload.sha === "string" ? payload.sha : null;
     if (!sha || !SHA_PATTERN.test(sha)) {
-      throw new Error(`GitHub API returned an invalid sha for ${action}@${ref}`);
+      throw new Error(
+        `GitHub API returned an invalid sha for ${action}@${ref}`,
+      );
     }
 
     cache.set(cacheKey, sha);
@@ -394,7 +425,9 @@ export function createGitHubResolver({
   };
 }
 
-async function safeJson(response: Response): Promise<GitHubCommitResponse | null> {
+async function safeJson(
+  response: Response,
+): Promise<GitHubCommitResponse | null> {
   try {
     return (await response.json()) as GitHubCommitResponse;
   } catch {

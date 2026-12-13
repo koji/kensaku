@@ -1,4 +1,4 @@
-export type Command = 'check' | 'fix';
+export type Command = "check" | "fix";
 export type CliArgs = {
     command: Command;
     path: string;
@@ -42,7 +42,7 @@ export declare function parseArgs(argv: string[]): CliArgs;
 export declare function findWorkflowFiles(rootDir: string, pattern?: string): Promise<string[]>;
 export declare function parseUsesLine(line: string): ParsedUsesLine | null;
 export declare function getTargetRef(parsedLine: ParsedUsesLine | null): string | null;
-export declare function buildPinnedLine(parsedLine: Pick<ParsedUsesLine, 'prefix' | 'action'>, sha: string, targetRef: string): string;
+export declare function buildPinnedLine(parsedLine: Pick<ParsedUsesLine, "prefix" | "action">, sha: string, targetRef: string): string;
 export declare function inspectFile(filePath: string, options: InspectOptions): Promise<InspectionResult>;
 export declare function inspectWorkflows(options: InspectOptions): Promise<InspectionResult[]>;
 export declare function applyChanges(results: InspectionResult[]): Promise<void>;
