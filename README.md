@@ -4,6 +4,8 @@
 
 `kensaku` is a CLI that scans GitHub Actions `uses:` entries and shows or applies updates that pin action references to commit SHAs.
 
+Requires Node.js 22 or later.
+
 ## Installation
 
 ```shell
@@ -17,7 +19,8 @@ bun add -g kensaku
 ```shell
 kensaku check
 kensaku fix
-kensaku -v / --version
+kensaku --version
+kensaku -v
 ```
 
 By default, it scans `.github/workflows/**/*.yml` and `.github/workflows/**/*.yaml` under the current directory.
@@ -25,6 +28,7 @@ By default, it scans `.github/workflows/**/*.yml` and `.github/workflows/**/*.ya
 ```shell
 kensaku check --path ".github/workflows/release.yml"
 kensaku fix --path ".github/workflows/*.yml"
+kensaku check --root /path/to/project
 ```
 
 ### help command
@@ -34,6 +38,7 @@ kensaku -h
 Usage: node --experimental-strip-types ./src/cli.ts <check|fix> [options]
 
 Options:
+  -v, --version       Show CLI version
   --path <glob>       Workflow glob to scan
   --root <dir>        Root directory to scan
   --repo <owner/name> Reserved for future use
@@ -55,12 +60,18 @@ node ./dist/cli.js check
 - If an action is already pinned like `@sha # v4`, it uses the comment as the source ref for refreshes
 - `--major-only` is enabled by default, so only major tags like `v4` are updated automatically
 
+### Exit codes
+
+- `check` prints proposed changes without editing files. It exits with code 1 when updates are available and 0 when none are needed.
+- `fix` writes updates to workflow files and exits with code 0 when successful.
+- Either command exits with code 2 if an error occurs.
+
 ### check command
 
 ```shell
 kensaku check
 
-.github\workflows\ci.yml:17
+.github/workflows/ci.yml:17
   action: actions/checkout
   target: v5
   current: v5
@@ -68,7 +79,7 @@ kensaku check
   replace: uses: actions/checkout@v5
   with:    uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
 
-.github\workflows\ci.yml:51
+.github/workflows/ci.yml:51
   action: oven-sh/setup-bun
   target: v2
   current: v2
@@ -116,5 +127,3 @@ steps:
 ## Authentication
 
 GitHub API resolution uses `GITHUB_TOKEN` or `GH_TOKEN` when available. It can run without a token, but you are more likely to hit rate limits.
-
-Adjust `name` and `version` in `package.json` before publishing.
