@@ -4,6 +4,8 @@
 
 GitHub Actions の `uses:` を走査して、タグ指定を SHA pin へ変換する候補を表示・適用する CLI です。
 
+Node.js 22 以降が必要です。
+
 ## インストール
 
 ```shell
@@ -17,7 +19,8 @@ bun add -g kensaku
 ```shell
 kensaku check
 kensaku fix
-kensaku -v / --version
+kensaku --version
+kensaku -v
 ```
 
 既定ではカレントディレクトリ配下の `.github/workflows/**/*.yml` / `.yaml` を対象にします。
@@ -25,6 +28,7 @@ kensaku -v / --version
 ```shell
 kensaku check --path ".github/workflows/release.yml"
 kensaku fix --path ".github/workflows/*.yml"
+kensaku check --root /path/to/project
 ```
 
 ### help コマンド
@@ -34,6 +38,7 @@ kensaku -h
 Usage: node --experimental-strip-types ./src/cli.ts <check|fix> [options]
 
 Options:
+  -v, --version       Show CLI version
   --path <glob>       Workflow glob to scan
   --root <dir>        Root directory to scan
   --repo <owner/name> Reserved for future use
@@ -55,12 +60,18 @@ node ./dist/cli.js check
 - `@sha # v4` のようにコメントで元の ref が残っていれば、その ref を基準に更新
 - `--major-only` が既定で有効。`v4` のようなメジャータグのみ自動更新対象
 
+### 終了コード
+
+- `check` は更新候補を表示するだけで、ファイルは変更しません。更新候補がある場合は終了コード 1、ない場合は 0 を返します。
+- `fix` は更新をワークフローファイルへ書き込み、成功時は終了コード 0 を返します。
+- エラーが発生した場合、どちらのコマンドも終了コード 2 を返します。
+
 ### check コマンド
 
 ```shell
 kensaku check
 
-.github\workflows\ci.yml:17
+.github/workflows/ci.yml:17
   action: actions/checkout
   target: v5
   current: v5
@@ -68,7 +79,7 @@ kensaku check
   replace: uses: actions/checkout@v5
   with:    uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
 
-.github\workflows\ci.yml:51
+.github/workflows/ci.yml:51
   action: oven-sh/setup-bun
   target: v2
   current: v2
@@ -116,5 +127,3 @@ steps:
 ## 認証
 
 GitHub API の解決には `GITHUB_TOKEN` か `GH_TOKEN` が使えます。未設定でも試行しますが、レート制限にかかりやすくなります。
-
-公開前に `package.json` の `name` と `version` を調整して下さい。
