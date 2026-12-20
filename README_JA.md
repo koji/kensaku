@@ -56,8 +56,9 @@ node ./dist/cli.js check
 ## 挙動
 
 - `actions/checkout@v4` のような `owner/repo@ref` を検出
-- `docker://...` と `./...` は無視
+- `docker://...`、`./...`、`owner/repo/path@ref` のようなサブパス付きアクションは無視
 - `@sha # v4` のようにコメントで元の ref が残っていれば、その ref を基準に更新
+- `@sha` のようにコメントのない SHA pin は基準となる ref がないためスキップ
 - `--major-only` が既定で有効。`v4` のようなメジャータグのみ自動更新対象
 
 ### 終了コード

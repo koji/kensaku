@@ -56,8 +56,9 @@ node ./dist/cli.js check
 ## Behavior
 
 - Detects `owner/repo@ref` entries such as `actions/checkout@v4`
-- Ignores `docker://...` and `./...`
+- Ignores `docker://...`, `./...`, and actions with a subpath such as `owner/repo/path@ref`
 - If an action is already pinned like `@sha # v4`, it uses the comment as the source ref for refreshes
+- SHA pins without a comment such as `@sha` are skipped because there is no ref to resolve
 - `--major-only` is enabled by default, so only major tags like `v4` are updated automatically
 
 ### Exit codes
